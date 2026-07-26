@@ -108,6 +108,17 @@
     .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
     .btn-sm { padding: 0.45rem 0.9rem; font-size: 0.8rem; }
     .btn-warning { background: var(--warning); color: #000; }
+    .btn-close-day {
+      background: linear-gradient(135deg, #6a1b9a, #9c27b0);
+      color: white;
+    }
+    .btn-close-day:hover { filter: brightness(1.15); transform: translateY(-2px); }
+    .btn-reset-day {
+      background: linear-gradient(135deg, #c62828, #e53935);
+      color: white;
+      display: none;
+    }
+    .btn-reset-day.show { display: inline-flex; }
 
     .devices-grid {
       display: grid;
@@ -365,6 +376,8 @@
       <div class="controls">
         <button class="btn btn-primary" onclick="openAddDeviceModal()">+ إضافة جهاز</button>
         <button class="btn btn-outline" onclick="toggleSettings()">⚙️ إدارة الأجهزة</button>
+        <button class="btn btn-close-day" onclick="closeDayAccount()">📋 تقفيل حساب اليوم</button>
+        <button class="btn btn-reset-day" id="resetDayBtn" onclick="resetDayAccount()">🔄 تصفير حساب اليوم</button>
         <button class="btn btn-outline" onclick="clearHistory()">🗑️ مسح السجل</button>
       </div>
     </div>
@@ -393,7 +406,7 @@
   </main>
 
   <footer>
-    نظام إدارة محل بلاي ستيشن © 2026 — تحكم كامل في الأجهزة والوقت والأسعار
+    نظام إدارة محل بلاي ستيشن © 2026 — العملة: الجنيه المصري
   </footer>
 
   <!-- START SESSION MODAL -->
@@ -446,7 +459,7 @@
         <input type="text" id="newDeviceType" placeholder="مثال: PS5 أو PS4 أو Xbox" />
       </div>
       <div class="form-group">
-        <label>سعر الساعة (جنيه)</label>
+        <label>سعر الساعة (جنيه مصري)</label>
         <input type="number" id="newDevicePrice" value="25" min="1" />
       </div>
       <div class="modal-actions">
@@ -457,7 +470,6 @@
   </div>
 
   <script>
-    // ========== DEFAULT DATA ==========
     const defaultDevices = [
       { id: 1, name: "جهاز 1", type: "PS5", status: "free", customer: "", startTime: null, endTime: null, pricePerHour: 25, note: "" },
       { id: 2, name: "جهاز 2", type: "PS5", status: "free", customer: "", startTime: null, endTime: null, pricePerHour: 25, note: "" },
@@ -471,8 +483,8 @@
     let selectedMinutes = 60;
     let timerInterval = null;
     let nextId = Math.max(...devices.map(d => d.id), 0) + 1;
+    let dayClosed = false;
 
-    // ========== INIT ==========
     function init() {
       renderDevices();
       renderHistory();
@@ -490,11 +502,9 @@
           document.getElementById("customMinutes").value = "";
         });
       });
-      // default select 1 hour
       document.querySelector('.time-btn[data-min="60"]').classList.add("active");
     }
 
-    // ========== RENDER ==========
     function renderDevices() {
       const grid = document.getElementById("devicesGrid");
       if (devices.length === 0) {
@@ -558,7 +568,6 @@
       `).join("") || "<p style='color:var(--muted)'>لا توجد أجهزة</p>";
     }
 
-    // ========== TIMER ==========
     function getRemainingTime(device) {
       if (device.status !== "busy" || !device.endTime) return "00:00:00";
       const now = Date.now();
@@ -586,7 +595,6 @@
       }, 1000);
     }
 
-    // ========== SESSION ==========
     function openStartModal(id) {
       currentDeviceId = id;
       const device = devices.find(d => d.id === id);
@@ -680,7 +688,6 @@
       renderDevices();
     }
 
-    // ========== DEVICE MANAGEMENT ==========
     function openAddDeviceModal() {
       document.getElementById("newDeviceName").value = "";
       document.getElementById("newDeviceType").value = "";
@@ -762,10 +769,102 @@
       }
     }
 
-    // ========== HELPERS ==========
+    // ========== CLOSE DAY ACCOUNT ==========
+    function closeDayAccount() {
+      const today = new Date();
+      const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+      
+      const todaySessions = history.filter(h => h.end >= todayStart);
+      
+      if (todaySessions.length === 0) {
+        alert("لا توجد جلسات مسجلة اليوم.");
+        return;
+      }
+
+      // Build report text
+      const dateStr = today.toLocaleDateString("ar-EG", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      const timeStr = today.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+
+      let report = "";
+      report += "══════════════════════════════════════════\n";
+      report += "     تقرير حساب اليوم - محل بلاي ستيشن\n";
+      report += "══════════════════════════════════════════\n\n";
+      report += "التاريخ     : " + dateStr + "\n";
+      report += "وقت التقرير : " + timeStr + "\n";
+      report += "عدد الجلسات : " + todaySessions.length + "\n\n";
+      report += "──────────────────────────────────────────\n";
+      report += "              تفاصيل الجلسات\n";
+      report += "──────────────────────────────────────────\n\n";
+
+      let totalMoney = 0;
+      todaySessions.forEach((s, i) => {
+        totalMoney += s.cost;
+        const startTime = new Date(s.start).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+        const endTime = new Date(s.end).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+        
+        report += (i + 1) + ") " + s.customer + "\n";
+        report += "   الجهاز   : " + s.deviceName + (s.type ? " (" + s.type + ")" : "") + "\n";
+        report += "   من       : " + startTime + "\n";
+        report += "   إلى      : " + endTime + "\n";
+        report += "   المدة    : " + s.duration + "\n";
+        report += "   التكلفة  : " + s.cost + " ج.م\n";
+        if (s.note) report += "   ملاحظة   : " + s.note + "\n";
+        report += "\n";
+      });
+
+      report += "──────────────────────────────────────────\n";
+      report += "إجمالي فلوس اليوم : " + totalMoney + " جنيه مصري\n";
+      report += "──────────────────────────────────────────\n\n";
+      report += "تم إنشاء التقرير بواسطة نظام PS Shop Manager\n";
+      report += "══════════════════════════════════════════\n";
+
+      // Download file
+      const fileName = "حساب_اليوم_" + today.getFullYear() + "-" + 
+                       String(today.getMonth()+1).padStart(2,"0") + "-" + 
+                       String(today.getDate()).padStart(2,"0") + ".txt";
+
+      const blob = new Blob([report], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      // Show reset button
+      document.getElementById("resetDayBtn").classList.add("show");
+      dayClosed = true;
+
+      alert("تم تحميل تقرير حساب اليوم بنجاح ✓\n\nاسم الملف: " + fileName + "\nإجمالي اليوم: " + totalMoney + " ج.م");
+    }
+
+    function resetDayAccount() {
+      if (!confirm("هل أنت متأكد من تصفير حساب اليوم؟\n\nسيتم حذف كل جلسات اليوم من السجل.\nتأكد أنك حملت الملف النصي أولاً.")) {
+        return;
+      }
+
+      const todayStart = new Date().setHours(0,0,0,0);
+      history = history.filter(h => h.end < todayStart);
+      localStorage.setItem("ps_history_v2", JSON.stringify(history));
+
+      document.getElementById("resetDayBtn").classList.remove("show");
+      dayClosed = false;
+
+      renderHistory();
+      updateStats();
+      alert("تم تصفير حساب اليوم بنجاح ✓");
+    }
+
     function formatTime(ts) {
       if (!ts) return "—";
-      return new Date(ts).toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+      return new Date(ts).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
     }
 
     function formatDuration(ms) {
@@ -817,7 +916,7 @@
                 <td>${h.customer}</td>
                 <td>${h.duration}</td>
                 <td style="color:var(--gold);font-weight:700">${h.cost} ج.م</td>
-                <td style="font-size:0.8rem;color:var(--muted)">${new Date(h.end).toLocaleString("ar-SA")}</td>
+                <td style="font-size:0.8rem;color:var(--muted)">${new Date(h.end).toLocaleString("ar-EG")}</td>
               </tr>
             `).join("")}
           </tbody>
@@ -826,15 +925,15 @@
     }
 
     function clearHistory() {
-      if (confirm("هل أنت متأكد من مسح سجل الجلسات؟")) {
+      if (confirm("هل أنت متأكد من مسح سجل الجلسات بالكامل؟")) {
         history = [];
         localStorage.setItem("ps_history_v2", JSON.stringify(history));
         renderHistory();
         updateStats();
+        document.getElementById("resetDayBtn").classList.remove("show");
       }
     }
 
-    // Start
     init();
   </script>
 </body>

@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة محل بلاي ستيشن | PS Shop Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --card: #161a22;
+      --border: #2a3040;
+      --primary: #0070d1;
+      --accent: #00d4ff;
+      --success: #00c853;
+      --warning: #ffab00;
+      --danger: #ff3d57;
+      --text: #e8eaed;
+      --muted: #8b95a5;
+      --gold: #ffd700;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(90deg, #0a0c12, #12161f);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+    .logo-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+    .header-stats {
+      display: flex;
+      gap: 1.2rem;
+      font-size: 0.9rem;
+    }
+    .stat-box {
+      background: var(--card);
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .stat-box span { color: var(--accent); font-weight: 700; }
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+    .page-title {
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .page-title h1 { font-size: 1.6rem; font-weight: 800; }
+    .controls { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+    .btn {
+      padding: 0.7rem 1.3rem;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: #005bb5; transform: translateY(-2px); }
+    .btn-success { background: var(--success); color: #000; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.45rem 0.9rem; font-size: 0.8rem; }
+    .btn-warning { background: var(--warning); color: #000; }
+
+    .devices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.3rem;
+      margin-bottom: 2rem;
+    }
+    .device-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .device-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0, 112, 209, 0.15);
+    }
+    .device-card.active {
+      border-color: var(--success);
+      box-shadow: 0 0 25px rgba(0, 200, 83, 0.15);
+    }
+    .device-header {
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, rgba(0,112,209,0.08), transparent);
+    }
+    .device-name {
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 700;
+      background: rgba(0, 112, 209, 0.3);
+      color: #7eb8ff;
+    }
+    .status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.7rem;
+      border-radius: 20px;
+    }
+    .status-free { background: rgba(0, 200, 83, 0.15); color: var(--success); }
+    .status-busy { background: rgba(255, 61, 87, 0.15); color: var(--danger); }
+    .device-body { padding: 1.3rem 1.2rem; }
+    .timer-display { text-align: center; margin: 1rem 0 1.3rem; }
+    .timer-value {
+      font-size: 2.6rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+    }
+    .timer-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.7rem;
+      font-size: 0.9rem;
+    }
+    .info-row .label { color: var(--muted); }
+    .info-row .value { font-weight: 700; }
+    .device-actions {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .device-actions .btn { flex: 1; justify-content: center; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 440px;
+      padding: 1.8rem;
+      animation: slideUp 0.3s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .modal h2 { font-size: 1.3rem; margin-bottom: 1.3rem; text-align: center; }
+    .form-group { margin-bottom: 1.1rem; }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .modal-actions {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 1.5rem;
+    }
+    .modal-actions .btn { flex: 1; justify-content: center; }
+
+    .time-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 0.8rem;
+    }
+    .time-btn {
+      padding: 0.6rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .time-btn:hover, .time-btn.active {
+      border-color: var(--accent);
+      background: rgba(0, 212, 255, 0.1);
+      color: var(--accent);
+    }
+
+    .history-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.3rem;
+    }
+    .history-section h2 {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .history-table th {
+      text-align: right;
+      padding: 0.7rem 0.5rem;
+      color: var(--muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-table td {
+      padding: 0.8rem 0.5rem;
+      border-bottom: 1px solid rgba(42,48,64,0.5);
+    }
+    .empty-history { text-align: center; padding: 2rem; color: var(--muted); }
+
+    .settings-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.3rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+    .settings-panel.show { display: block; }
+    .settings-panel h3 { margin-bottom: 1rem; }
+    .device-list-settings { margin-top: 1rem; }
+    .device-setting-row {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 0.7rem;
+      flex-wrap: wrap;
+    }
+    .device-setting-row input {
+      flex: 1;
+      min-width: 100px;
+      padding: 0.6rem 0.8rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .device-setting-row input:focus { outline: none; border-color: var(--primary); }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 600px) {
+      .header-stats { display: none; }
+      .timer-value { font-size: 2.1rem; }
+      .device-actions { flex-direction: column; }
+      .time-options { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🎮</div>
+      <span>PS Shop Manager</span>
+    </div>
+    <div class="header-stats">
+      <div class="stat-box">الأجهزة النشطة: <span id="activeCount">0</span></div>
+      <div class="stat-box">إيراد اليوم: <span id="todayRevenue">0</span> ر.س</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-title">
+      <h1>لوحة تحكم الأجهزة</h1>
+      <div class="controls">
+        <button class="btn btn-primary" onclick="openAddDeviceModal()">+ إضافة جهاز</button>
+        <button class="btn btn-outline" onclick="toggleSettings()">⚙️ إدارة الأجهزة</button>
+        <button class="btn btn-outline" onclick="clearHistory()">🗑️ مسح السجل</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS / DEVICE MANAGEMENT -->
+    <div class="settings-panel" id="settingsPanel">
+      <h3>إدارة الأجهزة والأسعار</h3>
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem">يمكنك تعديل اسم وسعر كل جهاز، أو حذفه.</p>
+      <div class="device-list-settings" id="deviceSettingsList"></div>
+      <button class="btn btn-success" style="margin-top:1rem" onclick="saveAllDeviceSettings()">💾 حفظ كل التغييرات</button>
+    </div>
+
+    <!-- DEVICES -->
+    <div class="devices-grid" id="devicesGrid"></div>
+
+    <!-- HISTORY -->
+    <div class="history-section">
+      <h2>
+        سجل الجلسات
+        <span style="font-size:0.85rem;color:var(--muted)" id="historyCount">0 جلسة</span>
+      </h2>
+      <div id="historyContainer">
+        <div class="empty-history">لا توجد جلسات بعد</div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    نظام إدارة محل بلاي ستيشن © 2026 — تحكم كامل في الأجهزة والوقت والأسعار
+  </footer>
+
+  <!-- START SESSION MODAL -->
+  <div class="modal-overlay" id="startModal">
+    <div class="modal">
+      <h2 id="modalTitle">بدء جلسة جديدة</h2>
+      <div class="form-group">
+        <label>اسم الزبون</label>
+        <input type="text" id="customerName" placeholder="أدخل اسم الزبون" />
+      </div>
+      <div class="form-group">
+        <label>اختر المدة السريعة</label>
+        <div class="time-options" id="timeOptions">
+          <button type="button" class="time-btn" data-min="10">10 د</button>
+          <button type="button" class="time-btn" data-min="15">15 د</button>
+          <button type="button" class="time-btn" data-min="30">30 د</button>
+          <button type="button" class="time-btn" data-min="45">45 د</button>
+          <button type="button" class="time-btn" data-min="60">1 ساعة</button>
+          <button type="button" class="time-btn" data-min="90">1.5 ساعة</button>
+          <button type="button" class="time-btn" data-min="120">2 ساعة</button>
+          <button type="button" class="time-btn" data-min="180">3 ساعات</button>
+          <button type="button" class="time-btn" data-min="240">4 ساعات</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>أو اكتب المدة يدويًا (بالدقائق)</label>
+        <input type="number" id="customMinutes" min="10" placeholder="مثال: 25 أو 75 أو 150" />
+      </div>
+      <div class="form-group">
+        <label>ملاحظات (اختياري)</label>
+        <input type="text" id="sessionNote" placeholder="مثال: FIFA 25 / COD" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        <button class="btn btn-success" onclick="confirmStart()">بدء الجلسة ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD DEVICE MODAL -->
+  <div class="modal-overlay" id="addDeviceModal">
+    <div class="modal">
+      <h2>إضافة جهاز جديد</h2>
+      <div class="form-group">
+        <label>اسم الجهاز</label>
+        <input type="text" id="newDeviceName" placeholder="مثال: جهاز 5 - PS5" />
+      </div>
+      <div class="form-group">
+        <label>نوع الجهاز (اختياري)</label>
+        <input type="text" id="newDeviceType" placeholder="مثال: PS5 أو PS4 أو Xbox" />
+      </div>
+      <div class="form-group">
+        <label>سعر الساعة (ريال)</label>
+        <input type="number" id="newDevicePrice" value="25" min="1" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeAddDeviceModal()">إلغاء</button>
+        <button class="btn btn-primary" onclick="addNewDevice()">إضافة الجهاز</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== DEFAULT DATA ==========
+    const defaultDevices = [
+      { id: 1, name: "جهاز 1", type: "PS5", status: "free", customer: "", startTime: null, endTime: null, pricePerHour: 25, note: "" },
+      { id: 2, name: "جهاز 2", type: "PS5", status: "free", customer: "", startTime: null, endTime: null, pricePerHour: 25, note: "" },
+      { id: 3, name: "جهاز 3", type: "PS4", status: "free", customer: "", startTime: null, endTime: null, pricePerHour: 20, note: "" },
+      { id: 4, name: "جهاز 4", type: "PS4", status: "free", customer: "", startTime: null, endTime: null, pricePerHour: 20, note: "" }
+    ];
+
+    let devices = JSON.parse(localStorage.getItem("ps_devices_v2")) || structuredClone(defaultDevices);
+    let history = JSON.parse(localStorage.getItem("ps_history_v2")) || [];
+    let currentDeviceId = null;
+    let selectedMinutes = 60;
+    let timerInterval = null;
+    let nextId = Math.max(...devices.map(d => d.id), 0) + 1;
+
+    // ========== INIT ==========
+    function init() {
+      renderDevices();
+      renderHistory();
+      updateStats();
+      startGlobalTimer();
+      setupTimeButtons();
+    }
+
+    function setupTimeButtons() {
+      document.querySelectorAll(".time-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".time-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedMinutes = parseInt(btn.dataset.min);
+          document.getElementById("customMinutes").value = "";
+        });
+      });
+      // default select 1 hour
+      document.querySelector('.time-btn[data-min="60"]').classList.add("active");
+    }
+
+    // ========== RENDER ==========
+    function renderDevices() {
+      const grid = document.getElementById("devicesGrid");
+      if (devices.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)">لا توجد أجهزة. اضغط "+ إضافة جهاز" للبدء.</div>`;
+        return;
+      }
+      grid.innerHTML = devices.map(d => {
+        const remaining = getRemainingTime(d);
+        const isActive = d.status === "busy";
+        return `
+          <div class="device-card ${isActive ? 'active' : ''}">
+            <div class="device-header">
+              <div class="device-name">
+                ${d.name}
+                ${d.type ? `<span class="badge">${d.type}</span>` : ""}
+              </div>
+              <span class="status ${isActive ? 'status-busy' : 'status-free'}">
+                ${isActive ? 'مشغول' : 'متاح'}
+              </span>
+            </div>
+            <div class="device-body">
+              <div class="timer-display">
+                <div class="timer-value" id="timer-${d.id}">
+                  ${isActive ? remaining : "00:00:00"}
+                </div>
+                <div class="timer-label">${isActive ? "الوقت المتبقي" : "جاهز للبدء"}</div>
+              </div>
+              ${isActive ? `
+                <div class="info-row"><span class="label">الزبون</span><span class="value">${d.customer || "—"}</span></div>
+                <div class="info-row"><span class="label">بدأت</span><span class="value">${formatTime(d.startTime)}</span></div>
+                <div class="info-row"><span class="label">تنتهي</span><span class="value">${formatTime(d.endTime)}</span></div>
+                <div class="info-row"><span class="label">السعر</span><span class="value">${d.pricePerHour} ر.س / ساعة</span></div>
+                ${d.note ? `<div class="info-row"><span class="label">ملاحظة</span><span class="value">${d.note}</span></div>` : ""}
+              ` : `
+                <div class="info-row"><span class="label">السعر</span><span class="value">${d.pricePerHour} ر.س / ساعة</span></div>
+              `}
+              <div class="device-actions">
+                ${isActive ? `
+                  <button class="btn btn-danger btn-sm" onclick="stopSession(${d.id})">⏹ إنهاء</button>
+                  <button class="btn btn-outline btn-sm" onclick="extendSession(${d.id}, 30)">+30 د</button>
+                  <button class="btn btn-outline btn-sm" onclick="extendSession(${d.id}, 60)">+1س</button>
+                ` : `
+                  <button class="btn btn-success btn-sm" onclick="openStartModal(${d.id})">▶ بدء جلسة</button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDeviceSettings() {
+      const list = document.getElementById("deviceSettingsList");
+      list.innerHTML = devices.map(d => `
+        <div class="device-setting-row" data-id="${d.id}">
+          <input type="text" class="edit-name" value="${d.name}" placeholder="اسم الجهاز" />
+          <input type="text" class="edit-type" value="${d.type || ''}" placeholder="النوع" style="max-width:100px" />
+          <input type="number" class="edit-price" value="${d.pricePerHour}" min="1" placeholder="السعر" style="max-width:90px" />
+          <button class="btn btn-danger btn-sm" onclick="deleteDevice(${d.id})" ${d.status === 'busy' ? 'disabled title="الجهاز مشغول"' : ''}>حذف</button>
+        </div>
+      `).join("") || "<p style='color:var(--muted)'>لا توجد أجهزة</p>";
+    }
+
+    // ========== TIMER ==========
+    function getRemainingTime(device) {
+      if (device.status !== "busy" || !device.endTime) return "00:00:00";
+      const now = Date.now();
+      let diff = Math.max(0, device.endTime - now);
+      if (diff === 0 && device.status === "busy") {
+        stopSession(device.id, true);
+        return "00:00:00";
+      }
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      return String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+    }
+
+    function startGlobalTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        devices.forEach(d => {
+          if (d.status === "busy") {
+            const el = document.getElementById("timer-" + d.id);
+            if (el) el.textContent = getRemainingTime(d);
+          }
+        });
+        updateStats();
+      }, 1000);
+    }
+
+    // ========== SESSION ==========
+    function openStartModal(id) {
+      currentDeviceId = id;
+      const device = devices.find(d => d.id === id);
+      document.getElementById("modalTitle").textContent = "بدء جلسة - " + device.name;
+      document.getElementById("customerName").value = "";
+      document.getElementById("sessionNote").value = "";
+      document.getElementById("customMinutes").value = "";
+      selectedMinutes = 60;
+      document.querySelectorAll(".time-btn").forEach(b => b.classList.remove("active"));
+      document.querySelector('.time-btn[data-min="60"]').classList.add("active");
+      document.getElementById("startModal").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("startModal").classList.remove("show");
+      currentDeviceId = null;
+    }
+
+    function confirmStart() {
+      const name = document.getElementById("customerName").value.trim() || "زبون";
+      const note = document.getElementById("sessionNote").value.trim();
+      let minutes = selectedMinutes;
+
+      const custom = parseInt(document.getElementById("customMinutes").value);
+      if (custom && custom >= 10) {
+        minutes = custom;
+      }
+
+      if (minutes < 10) {
+        alert("أقل مدة مسموحة هي 10 دقائق");
+        return;
+      }
+
+      const device = devices.find(d => d.id === currentDeviceId);
+      if (!device) return;
+
+      const now = Date.now();
+      device.status = "busy";
+      device.customer = name;
+      device.startTime = now;
+      device.endTime = now + (minutes * 60 * 1000);
+      device.note = note;
+
+      saveDevices();
+      renderDevices();
+      closeModal();
+      updateStats();
+    }
+
+    function stopSession(id, auto = false) {
+      const device = devices.find(d => d.id === id);
+      if (!device || device.status !== "busy") return;
+
+      const durationMs = Date.now() - device.startTime;
+      const hoursUsed = Math.max(0.05, durationMs / 3600000);
+      const cost = Math.ceil(hoursUsed * device.pricePerHour);
+
+      history.unshift({
+        id: Date.now(),
+        deviceName: device.name,
+        type: device.type,
+        customer: device.customer,
+        start: device.startTime,
+        end: Date.now(),
+        duration: formatDuration(durationMs),
+        cost: cost,
+        note: device.note
+      });
+      if (history.length > 80) history.pop();
+      localStorage.setItem("ps_history_v2", JSON.stringify(history));
+
+      device.status = "free";
+      device.customer = "";
+      device.startTime = null;
+      device.endTime = null;
+      device.note = "";
+
+      saveDevices();
+      renderDevices();
+      renderHistory();
+      updateStats();
+
+      if (!auto) alert("تم إنهاء الجلسة\nالتكلفة: " + cost + " ر.س");
+    }
+
+    function extendSession(id, extraMinutes) {
+      const device = devices.find(d => d.id === id);
+      if (!device || device.status !== "busy") return;
+      device.endTime += extraMinutes * 60 * 1000;
+      saveDevices();
+      renderDevices();
+    }
+
+    // ========== DEVICE MANAGEMENT ==========
+    function openAddDeviceModal() {
+      document.getElementById("newDeviceName").value = "";
+      document.getElementById("newDeviceType").value = "";
+      document.getElementById("newDevicePrice").value = "25";
+      document.getElementById("addDeviceModal").classList.add("show");
+    }
+
+    function closeAddDeviceModal() {
+      document.getElementById("addDeviceModal").classList.remove("show");
+    }
+
+    function addNewDevice() {
+      const name = document.getElementById("newDeviceName").value.trim();
+      if (!name) {
+        alert("الرجاء إدخال اسم الجهاز");
+        return;
+      }
+      const type = document.getElementById("newDeviceType").value.trim();
+      const price = parseInt(document.getElementById("newDevicePrice").value) || 25;
+
+      devices.push({
+        id: nextId++,
+        name: name,
+        type: type,
+        status: "free",
+        customer: "",
+        startTime: null,
+        endTime: null,
+        pricePerHour: price,
+        note: ""
+      });
+
+      saveDevices();
+      renderDevices();
+      closeAddDeviceModal();
+      if (document.getElementById("settingsPanel").classList.contains("show")) {
+        renderDeviceSettings();
+      }
+    }
+
+    function deleteDevice(id) {
+      const device = devices.find(d => d.id === id);
+      if (!device) return;
+      if (device.status === "busy") {
+        alert("لا يمكن حذف جهاز مشغول. أنهِ الجلسة أولاً.");
+        return;
+      }
+      if (!confirm("هل تريد حذف الجهاز: " + device.name + " ؟")) return;
+      devices = devices.filter(d => d.id !== id);
+      saveDevices();
+      renderDevices();
+      renderDeviceSettings();
+      updateStats();
+    }
+
+    function saveAllDeviceSettings() {
+      const rows = document.querySelectorAll(".device-setting-row");
+      rows.forEach(row => {
+        const id = parseInt(row.dataset.id);
+        const device = devices.find(d => d.id === id);
+        if (!device) return;
+        const name = row.querySelector(".edit-name").value.trim();
+        const type = row.querySelector(".edit-type").value.trim();
+        const price = parseInt(row.querySelector(".edit-price").value) || 20;
+        if (name) device.name = name;
+        device.type = type;
+        if (device.status === "free") device.pricePerHour = price;
+      });
+      saveDevices();
+      renderDevices();
+      alert("تم حفظ التغييرات ✓");
+    }
+
+    function toggleSettings() {
+      const panel = document.getElementById("settingsPanel");
+      panel.classList.toggle("show");
+      if (panel.classList.contains("show")) {
+        renderDeviceSettings();
+      }
+    }
+
+    // ========== HELPERS ==========
+    function formatTime(ts) {
+      if (!ts) return "—";
+      return new Date(ts).toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatDuration(ms) {
+      const h = Math.floor(ms / 3600000);
+      const m = Math.floor((ms % 3600000) / 60000);
+      if (h > 0) return h + "س " + m + "د";
+      return m + " دقيقة";
+    }
+
+    function saveDevices() {
+      localStorage.setItem("ps_devices_v2", JSON.stringify(devices));
+    }
+
+    function updateStats() {
+      const active = devices.filter(d => d.status === "busy").length;
+      document.getElementById("activeCount").textContent = active + " / " + devices.length;
+
+      const today = new Date().setHours(0,0,0,0);
+      const todayCost = history
+        .filter(h => h.end >= today)
+        .reduce((sum, h) => sum + h.cost, 0);
+      document.getElementById("todayRevenue").textContent = todayCost;
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("historyContainer");
+      document.getElementById("historyCount").textContent = history.length + " جلسة";
+
+      if (history.length === 0) {
+        container.innerHTML = '<div class="empty-history">لا توجد جلسات بعد</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>الجهاز</th>
+              <th>الزبون</th>
+              <th>المدة</th>
+              <th>التكلفة</th>
+              <th>الوقت</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${history.slice(0, 20).map(h => `
+              <tr>
+                <td>${h.deviceName} ${h.type ? `<small style="color:var(--muted)">(${h.type})</small>` : ""}</td>
+                <td>${h.customer}</td>
+                <td>${h.duration}</td>
+                <td style="color:var(--gold);font-weight:700">${h.cost} ر.س</td>
+                <td style="font-size:0.8rem;color:var(--muted)">${new Date(h.end).toLocaleString("ar-SA")}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function clearHistory() {
+      if (confirm("هل أنت متأكد من مسح سجل الجلسات؟")) {
+        history = [];
+        localStorage.setItem("ps_history_v2", JSON.stringify(history));
+        renderHistory();
+        updateStats();
+      }
+    }
+
+    // Start
+    init();
+  </script>
+</body>
+</html>

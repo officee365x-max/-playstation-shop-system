@@ -355,7 +355,7 @@
     </div>
     <div class="header-stats">
       <div class="stat-box">الأجهزة النشطة: <span id="activeCount">0</span></div>
-      <div class="stat-box">إيراد اليوم: <span id="todayRevenue">0</span> ر.س</div>
+      <div class="stat-box">إيراد اليوم: <span id="todayRevenue">0</span> ج.م</div>
     </div>
   </header>
 
@@ -446,7 +446,7 @@
         <input type="text" id="newDeviceType" placeholder="مثال: PS5 أو PS4 أو Xbox" />
       </div>
       <div class="form-group">
-        <label>سعر الساعة (ريال)</label>
+        <label>سعر الساعة (جنيه)</label>
         <input type="number" id="newDevicePrice" value="25" min="1" />
       </div>
       <div class="modal-actions">
@@ -526,10 +526,10 @@
                 <div class="info-row"><span class="label">الزبون</span><span class="value">${d.customer || "—"}</span></div>
                 <div class="info-row"><span class="label">بدأت</span><span class="value">${formatTime(d.startTime)}</span></div>
                 <div class="info-row"><span class="label">تنتهي</span><span class="value">${formatTime(d.endTime)}</span></div>
-                <div class="info-row"><span class="label">السعر</span><span class="value">${d.pricePerHour} ر.س / ساعة</span></div>
+                <div class="info-row"><span class="label">السعر</span><span class="value">${d.pricePerHour} ج.م / ساعة</span></div>
                 ${d.note ? `<div class="info-row"><span class="label">ملاحظة</span><span class="value">${d.note}</span></div>` : ""}
               ` : `
-                <div class="info-row"><span class="label">السعر</span><span class="value">${d.pricePerHour} ر.س / ساعة</span></div>
+                <div class="info-row"><span class="label">السعر</span><span class="value">${d.pricePerHour} ج.م / ساعة</span></div>
               `}
               <div class="device-actions">
                 ${isActive ? `
@@ -669,7 +669,7 @@
       renderHistory();
       updateStats();
 
-      if (!auto) alert("تم إنهاء الجلسة\nالتكلفة: " + cost + " ر.س");
+      if (!auto) alert("تم إنهاء الجلسة\nالتكلفة: " + cost + " ج.م");
     }
 
     function extendSession(id, extraMinutes) {
@@ -816,7 +816,7 @@
                 <td>${h.deviceName} ${h.type ? `<small style="color:var(--muted)">(${h.type})</small>` : ""}</td>
                 <td>${h.customer}</td>
                 <td>${h.duration}</td>
-                <td style="color:var(--gold);font-weight:700">${h.cost} ر.س</td>
+                <td style="color:var(--gold);font-weight:700">${h.cost} ج.م</td>
                 <td style="font-size:0.8rem;color:var(--muted)">${new Date(h.end).toLocaleString("ar-SA")}</td>
               </tr>
             `).join("")}
